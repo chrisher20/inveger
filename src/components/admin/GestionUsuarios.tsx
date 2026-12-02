@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { AppUser, TipoUsuario } from '../../types'
+import { descargarCsv } from '../../lib/exportCsv'
 
 const TIPOS: { value: TipoUsuario; label: string }[] = [
   { value: 'asistente_gerencia', label: 'Asistente de Gerencia' },
@@ -140,12 +141,31 @@ export default function GestionUsuarios() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-primary-600">👥 Gestión de Empleados</h2>
-        <button
-          onClick={() => { setShowForm(true); setEditUsuario(null); setForm({ ...emptyForm }); setMsg('') }}
-          className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg font-medium transition text-sm"
-        >
-          + Nuevo Empleado
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => descargarCsv('empleados', [
+              { key: 'nombre', label: 'Nombre' },
+              { key: 'email', label: 'Email' },
+              { key: 'identidad', label: 'Identidad' },
+              { key: 'fecha_nacimiento', label: 'Fecha Nacimiento' },
+              { key: 'fecha_ingreso', label: 'Fecha Ingreso' },
+              { key: 'salario', label: 'Salario (L.)' },
+              { key: 'tipo_usuario', label: 'Tipo' },
+              { key: 'subtipo_tecnico', label: 'Subtipo Técnico' },
+              { key: 'role', label: 'Rol' },
+            ], usuarios)}
+            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition text-sm"
+            title="Descargar lista de empleados en CSV"
+          >
+            ⬇️ CSV
+          </button>
+          <button
+            onClick={() => { setShowForm(true); setEditUsuario(null); setForm({ ...emptyForm }); setMsg('') }}
+            className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg font-medium transition text-sm"
+          >
+            + Nuevo Empleado
+          </button>
+        </div>
       </div>
 
       {msg && <p className="mb-3 text-sm text-green-600 font-medium">{msg}</p>}

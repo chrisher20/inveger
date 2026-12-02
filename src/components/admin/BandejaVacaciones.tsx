@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { SolicitudVacaciones } from '../../types'
+import { descargarCsv } from '../../lib/exportCsv'
 
 const ESTADO_COLORS: Record<string, string> = {
   pendiente: 'bg-yellow-100 text-yellow-700',
@@ -76,7 +77,24 @@ export default function BandejaVacaciones() {
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-primary-600 mb-4">📬 Bandeja de Solicitudes de Vacaciones</h2>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold text-primary-600">📬 Bandeja de Solicitudes de Vacaciones</h2>
+        <button
+          onClick={() => descargarCsv('solicitudes_vacaciones', [
+            { key: 'empleado_nombre', label: 'Empleado' },
+            { key: 'dias_solicitados', label: 'Días Solicitados' },
+            { key: 'fecha_inicio', label: 'Fecha Inicio' },
+            { key: 'fecha_fin', label: 'Fecha Fin' },
+            { key: 'estado', label: 'Estado' },
+            { key: 'comentario_admin', label: 'Comentario Admin' },
+            { key: 'fecha_solicitud', label: 'Fecha Solicitud' },
+          ], solicitudes)}
+          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition text-sm"
+          title="Descargar solicitudes en CSV"
+        >
+          ⬇️ CSV
+        </button>
+      </div>
 
       {pendientes.length === 0 && <p className="text-gray-400 mb-4">No hay solicitudes pendientes.</p>}
 

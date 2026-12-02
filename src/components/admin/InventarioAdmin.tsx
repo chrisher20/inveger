@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { Medicamento } from '../../types'
 import { format } from 'date-fns'
+import { descargarCsv } from '../../lib/exportCsv'
 
 const emptyForm: Omit<Medicamento, 'id' | 'created_by'> = {
   nombre: '',
@@ -76,12 +77,28 @@ export default function InventarioAdmin() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-primary-600">📦 Inventario de Medicamentos</h2>
-        <button
-          onClick={() => { setShowForm(true); setEditId(null); setForm({ ...emptyForm }); setPreview(null) }}
-          className="bg-primary-500 hover:bg-primary-600 text-white px-5 py-2 rounded-lg font-medium transition"
-        >
-          + Agregar Producto
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => descargarCsv('inventario_medicamentos', [
+              { key: 'nombre', label: 'Nombre' },
+              { key: 'laboratorio', label: 'Laboratorio' },
+              { key: 'cantidad_actual', label: 'Cantidad Actual' },
+              { key: 'fecha_vencimiento', label: 'Fecha Vencimiento' },
+              { key: 'ubicacion', label: 'Ubicación' },
+              { key: 'fecha_creacion', label: 'Fecha Creación' },
+            ], medicamentos)}
+            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition text-sm"
+            title="Descargar inventario en CSV"
+          >
+            ⬇️ CSV
+          </button>
+          <button
+            onClick={() => { setShowForm(true); setEditId(null); setForm({ ...emptyForm }); setPreview(null) }}
+            className="bg-primary-500 hover:bg-primary-600 text-white px-5 py-2 rounded-lg font-medium transition"
+          >
+            + Agregar Producto
+          </button>
+        </div>
       </div>
 
       <input

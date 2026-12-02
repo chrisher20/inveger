@@ -6,6 +6,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
 } from 'recharts'
+import { descargarCsv } from '../../lib/exportCsv'
 
 interface Visitador {
   id: string
@@ -131,9 +132,27 @@ export default function VisitasMedicas() {
     { key: 'filtrar', label: '🔍 Filtrar' },
   ]
 
+  const csvHeaders = [
+    { key: 'visitador_nombre' as const, label: 'Visitador' },
+    { key: 'laboratorio' as const, label: 'Laboratorio' },
+    { key: 'fecha' as const, label: 'Fecha' },
+    { key: 'tipo_visita' as const, label: 'Tipo Visita' },
+    { key: 'productos_ofrecidos' as const, label: 'Productos Ofrecidos' },
+    { key: 'novedades' as const, label: 'Novedades' },
+  ]
+
   return (
     <div>
-      <h2 className="text-xl font-bold text-primary-600 mb-4">🏥 Visitas Médicas</h2>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold text-primary-600">🏥 Visitas Médicas</h2>
+        <button
+          onClick={() => descargarCsv('visitas_medicas', csvHeaders, visitas)}
+          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition text-sm"
+          title="Descargar todas las visitas en CSV"
+        >
+          ⬇️ CSV
+        </button>
+      </div>
 
       {/* Tabs */}
       <div className="flex gap-2 mb-5 flex-wrap">
@@ -334,7 +353,18 @@ export default function VisitasMedicas() {
             </div>
           </div>
 
-          <p className="text-sm text-gray-500 mb-3">{visitasFiltradas.length} resultado(s)</p>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm text-gray-500">{visitasFiltradas.length} resultado(s)</p>
+            {visitasFiltradas.length > 0 && (
+              <button
+                onClick={() => descargarCsv('visitas_filtradas', csvHeaders, visitasFiltradas)}
+                className="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition"
+                title="Descargar resultados filtrados en CSV"
+              >
+                ⬇️ CSV filtrado
+              </button>
+            )}
+          </div>
           <div className="space-y-3">
             {visitasFiltradas.map(v => (
               <div key={v.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-sm">
